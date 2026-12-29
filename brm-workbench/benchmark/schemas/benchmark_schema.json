@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://brm-workbench.local/schemas/benchmark_schema.json",
+  "title": "BRM Benchmark Dataset Schema (Compatible with BRM-v1.1.1)",
+  "type": "object",
+  "required": ["version", "name", "cases"],
+  "properties": {
+    "version": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "description": { "type": "string" },
+    "dataset_kind": { "type": "string", "enum": ["official_benchmark", "development_fixture", "custom"] },
+    "is_official_benchmark": { "type": "boolean" },
+    "freeze": { "type": "boolean" },
+    "metadata": { "type": "object" },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["case_code", "title", "tier", "domain", "file_name", "source_code", "ground_truth_rules"],
+        "properties": {
+          "case_code": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "tier": { "type": "string", "enum": ["Simple", "Compound", "Nested", "Data-Dependent", "Cross-Function"] },
+          "domain": { "type": "string", "enum": ["Banking", "Payroll", "Insurance", "Billing", "Inventory", "Fintech"] },
+          "file_name": { "type": "string", "minLength": 1 },
+          "source_code": { "type": "string", "minLength": 1 },
+          "ground_truth_rules": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "rule_code", "rule_statement", "rule_type",
+                "normalized_condition", "normalized_action",
+                "source_file", "start_line", "end_line"
+              ],
+              "properties": {
+                "rule_code": { "type": "string", "minLength": 1 },
+                "rule_statement": { "type": "string", "minLength": 1 },
+                "rule_type": { "type": "string", "enum": ["Behavioral", "Constraint", "Structural"] },
+                "normalized_condition": { "type": "string", "minLength": 1 },
+                "normalized_action": { "type": "string", "minLength": 1 },
+                "condition_variants": { "type": "array", "items": { "type": "string" } },
+                "constants": { "type": "array", "items": { "type": "string" } },
+                "source_file": { "type": "string" },
+                "start_line": { "type": "integer", "minimum": 1 },
+                "end_line": { "type": "integer", "minimum": 1 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

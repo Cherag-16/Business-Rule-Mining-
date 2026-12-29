@@ -1,0 +1,226 @@
+{
+  "version": "DEV-FIXTURES-v0.1",
+  "name": "BRM Development Fixtures (Non-Official)",
+  "description": "Clearly labelled C++17 development fixture corpus covering all 5 tiers, 6 domains, and 3 rule classes for pipeline, validator, and UI verification. NOT the official 50-case / 64-rule BRM-v1.1.1 corpus.",
+  "dataset_kind": "development_fixture",
+  "is_official_benchmark": false,
+  "freeze": true,
+  "metadata": {
+    "disclaimer": "Development fixtures only. Never report metrics from DEV-FIXTURES-v0.1 as official BRM-v1.1.1 results.",
+    "includes_paper_canonical_pilot": true
+  },
+  "cases": [
+    {
+      "case_code": "DEV-CASE-001",
+      "title": "Canonical Loan Approval Eligibility",
+      "tier": "Compound",
+      "domain": "Banking",
+      "file_name": "loan_approval.cpp",
+      "source_code": "bool approveLoan(int creditScore, double annualIncome) {\n    if (creditScore >= 700 && annualIncome > 50000) {\n        return true;\n    }\n    return false;\n}\n",
+      "ground_truth_rules": [
+        {
+          "rule_code": "DEV-001-R1",
+          "rule_statement": "A loan is approved when the applicant's credit score is at least 700 and annual income exceeds 50000.",
+          "rule_type": "Behavioral",
+          "normalized_condition": "creditScore >= 700 && annualIncome > 50000",
+          "normalized_action": "return true;",
+          "condition_variants": [],
+          "constants": ["700", "50000"],
+          "source_file": "loan_approval.cpp",
+          "start_line": 2,
+          "end_line": 3
+        }
+      ]
+    },
+    {
+      "case_code": "DEV-CASE-002",
+      "title": "Wire Transfer Daily Limit Constraint",
+      "tier": "Simple",
+      "domain": "Fintech",
+      "file_name": "wire_limit.cpp",
+      "source_code": "bool isWireRejected(double transferAmount) {\n    if (transferAmount > 25000) {\n        return true;\n    }\n    return false;\n}\n",
+      "ground_truth_rules": [
+        {
+          "rule_code": "DEV-002-R1",
+          "rule_statement": "A wire transfer is rejected when the transfer amount exceeds the 25000 limit.",
+          "rule_type": "Constraint",
+          "normalized_condition": "transferAmount > 25000",
+          "normalized_action": "return true;",
+          "condition_variants": [],
+          "constants": ["25000"],
+          "source_file": "wire_limit.cpp",
+          "start_line": 2,
+          "end_line": 3
+        }
+      ]
+    },
+    {
+      "case_code": "DEV-CASE-003",
+      "title": "Overtime Payroll Multiplier",
+      "tier": "Simple",
+      "domain": "Payroll",
+      "file_name": "payroll_overtime.cpp",
+      "source_code": "double computeWeeklyPay(int hoursWorked, double hourlyRate) {\n    if (hoursWorked > 40) {\n        return 40 * hourlyRate + (hoursWorked - 40) * hourlyRate * 1.5;\n    }\n    return hoursWorked * hourlyRate;\n}\n",
+      "ground_truth_rules": [
+        {
+          "rule_code": "DEV-003-R1",
+          "rule_statement": "Employees working more than 40 hours earn 1.5x overtime pay for hours above 40.",
+          "rule_type": "Behavioral",
+          "normalized_condition": "hoursWorked > 40",
+          "normalized_action": "return 40 * hourlyRate + (hoursWorked - 40) * hourlyRate * 1.5;",
+          "condition_variants": [],
+          "constants": ["40", "1.5"],
+          "source_file": "payroll_overtime.cpp",
+          "start_line": 2,
+          "end_line": 3
+        }
+      ]
+    },
+    {
+      "case_code": "DEV-CASE-004",
+      "title": "Billing Tier Switch Routing",
+      "tier": "Compound",
+      "domain": "Billing",
+      "file_name": "billing_tier.cpp",
+      "source_code": "int getMonthlyFee(int accountTier, bool autoPay) {\n    switch (accountTier) {\n        case 1:\n            return 0;\n        case 2:\n            if (autoPay) {\n                return 10;\n            }\n            return 15;\n        default:\n            return 29;\n    }\n}\n",
+      "ground_truth_rules": [
+        {
+          "rule_code": "DEV-004-R1",
+          "rule_statement": "Tier 1 accounts have a 0 monthly fee.",
+          "rule_type": "Structural",
+          "normalized_condition": "accountTier == 1",
+          "normalized_action": "return 0;",
+          "condition_variants": [],
+          "constants": ["1", "0"],
+          "source_file": "billing_tier.cpp",
+          "start_line": 3,
+          "end_line": 4
+        },
+        {
+          "rule_code": "DEV-004-R2",
+          "rule_statement": "Tier 2 accounts enrolled in auto-pay are billed 10 monthly.",
+          "rule_type": "Behavioral",
+          "normalized_condition": "accountTier == 2 && autoPay",
+          "normalized_action": "return 10;",
+          "condition_variants": ["autoPay && accountTier == 2"],
+          "constants": ["2", "10"],
+          "source_file": "billing_tier.cpp",
+          "start_line": 5,
+          "end_line": 7
+        }
+      ]
+    },
+    {
+      "case_code": "DEV-CASE-005",
+      "title": "Nested Insurance Claim Underwriting",
+      "tier": "Nested",
+      "domain": "Insurance",
+      "file_name": "claim_underwriting.cpp",
+      "source_code": "bool approveClaim(bool policyActive, int policyDays, double claimAmount) {\n    if (policyActive) {\n        if (policyDays >= 90) {\n            if (claimAmount <= 10000) {\n                return true;\n            }\n        }\n    }\n    return false;\n}\n",
+      "ground_truth_rules": [
+        {
+          "rule_code": "DEV-005-R1",
+          "rule_statement": "An insurance claim is approved only when the policy is active, has been active for at least 90 days, and claim amount does not exceed 10000.",
+          "rule_type": "Constraint",
+          "normalized_condition": "policyActive && policyDays >= 90 && claimAmount <= 10000",
+          "normalized_action": "return true;",
+          "condition_variants": [],
+          "constants": ["90", "10000"],
+          "source_file": "claim_underwriting.cpp",
+          "start_line": 2,
+          "end_line": 5
+        }
+      ]
+    },
+    {
+      "case_code": "DEV-CASE-006",
+      "title": "Inventory Reorder Trigger",
+      "tier": "Data-Dependent",
+      "domain": "Inventory",
+      "file_name": "inventory_reorder.cpp",
+      "source_code": "bool needsReorder(int onHand, int reserved, int minThreshold) {\n    int available = onHand - reserved;\n    int safetyFloor = minThreshold + 10;\n    if (available <= safetyFloor) {\n        return true;\n    }\n    return false;\n}\n",
+      "ground_truth_rules": [
+        {
+          "rule_code": "DEV-006-R1",
+          "rule_statement": "Inventory reorder is triggered when available stock after subtracting reserved units is at or below safety floor (minThreshold + 10).",
+          "rule_type": "Behavioral",
+          "normalized_condition": "available <= safetyFloor",
+          "normalized_action": "return true;",
+          "condition_variants": ["onHand - reserved <= minThreshold + 10"],
+          "constants": ["10"],
+          "source_file": "inventory_reorder.cpp",
+          "start_line": 2,
+          "end_line": 5
+        }
+      ]
+    },
+    {
+      "case_code": "DEV-CASE-007",
+      "title": "Cross-Function Risk-Adjusted Credit Approval",
+      "tier": "Cross-Function",
+      "domain": "Banking",
+      "file_name": "risk_credit.cpp",
+      "source_code": "int adjustCreditScore(int rawScore, bool hasLatePayment) {\n    int score = rawScore;\n    if (hasLatePayment) {\n        score -= 75;\n    }\n    return score;\n}\n\nbool approveCreditLine(int rawScore, bool hasLatePayment, double debtRatio) {\n    int effectiveScore = adjustCreditScore(rawScore, hasLatePayment);\n    if (effectiveScore >= 680 && debtRatio < 0.4) {\n        return true;\n    }\n    return false;\n}\n",
+      "ground_truth_rules": [
+        {
+          "rule_code": "DEV-007-R1",
+          "rule_statement": "Applicants with a late payment incur a 75-point deduction from their raw credit score.",
+          "rule_type": "Structural",
+          "normalized_condition": "hasLatePayment",
+          "normalized_action": "score -= 75;",
+          "condition_variants": [],
+          "constants": ["75"],
+          "source_file": "risk_credit.cpp",
+          "start_line": 3,
+          "end_line": 4
+        },
+        {
+          "rule_code": "DEV-007-R2",
+          "rule_statement": "A credit line is approved when the risk-adjusted effective score is at least 680 and debt ratio is below 0.4.",
+          "rule_type": "Behavioral",
+          "normalized_condition": "effectiveScore >= 680 && debtRatio < 0.4",
+          "normalized_action": "return true;",
+          "condition_variants": [],
+          "constants": ["680", "0.4"],
+          "source_file": "risk_credit.cpp",
+          "start_line": 11,
+          "end_line": 12
+        }
+      ]
+    },
+    {
+      "case_code": "DEV-CASE-008",
+      "title": "Fintech Margin Maintenance Guard",
+      "tier": "Nested",
+      "domain": "Fintech",
+      "file_name": "margin_guard.cpp",
+      "source_code": "int evaluateMarginCall(double equityRatio, bool isMarginAccount, bool exemptFlag) {\n    if (!isMarginAccount) {\n        return 0;\n    }\n    if (!exemptFlag && equityRatio < 0.25) {\n        return 2;\n    }\n    return 1;\n}\n",
+      "ground_truth_rules": [
+        {
+          "rule_code": "DEV-008-R1",
+          "rule_statement": "Non-margin accounts bypass margin calls with status 0.",
+          "rule_type": "Structural",
+          "normalized_condition": "!isMarginAccount",
+          "normalized_action": "return 0;",
+          "condition_variants": [],
+          "constants": ["0"],
+          "source_file": "margin_guard.cpp",
+          "start_line": 2,
+          "end_line": 3
+        },
+        {
+          "rule_code": "DEV-008-R2",
+          "rule_statement": "Non-exempt margin accounts whose equity ratio drops below 0.25 trigger margin call level 2.",
+          "rule_type": "Constraint",
+          "normalized_condition": "isMarginAccount && !exemptFlag && equityRatio < 0.25",
+          "normalized_action": "return 2;",
+          "condition_variants": ["!exemptFlag && equityRatio < 0.25"],
+          "constants": ["0.25", "2"],
+          "source_file": "margin_guard.cpp",
+          "start_line": 2,
+          "end_line": 6
+        }
+      ]
+    }
+  ]
+}

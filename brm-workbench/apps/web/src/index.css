@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+}
+
+code, pre, .font-mono {
+  font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+}
