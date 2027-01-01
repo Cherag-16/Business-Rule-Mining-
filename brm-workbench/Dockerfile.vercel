@@ -6,7 +6,8 @@ WORKDIR /web
 RUN npm install -g pnpm@9
 COPY apps/web/package.json apps/web/pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
-COPY apps/web/ ./
+COPY apps/web/index.html apps/web/postcss.config.js apps/web/tailwind.config.js apps/web/tsconfig.json apps/web/vite.config.ts ./
+COPY apps/web/src ./src
 RUN pnpm build
 
 FROM python:3.12-slim
