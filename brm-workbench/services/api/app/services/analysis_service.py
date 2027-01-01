@@ -69,7 +69,11 @@ class AnalysisService:
             for sf in source_files:
                 files_map[sf.relative_path] = sf.content
                 file_id_by_path[sf.relative_path] = sf.id
-            work_root = Path(project.root_path or (self.settings.upload_path / project.id)).resolve()
+            if self.settings.is_serverless or not project.root_path:
+                temp_ctx = tempfile.TemporaryDirectory(prefix="brm_proj_")
+                work_root = Path(temp_ctx.name)
+            else:
+                work_root = Path(project.root_path or (self.settings.upload_path / project.id)).resolve()
         else:
             case = self.db.get(BenchmarkCase, benchmark_case_id)
             if case is None:

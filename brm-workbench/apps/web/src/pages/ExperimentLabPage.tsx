@@ -46,10 +46,14 @@ export function ExperimentLabPage() {
       setExperimentId(created.id);
       return api.runExperiment(created.id, false);
     },
-    onSuccess: () => {
+    onSuccess: (exp) => {
       setErrorMsg(null);
       qc.invalidateQueries({ queryKey: ["experiments"] });
       qc.invalidateQueries({ queryKey: ["dashboard"] });
+      qc.invalidateQueries({ queryKey: ["metrics"] });
+      if (exp?.id) {
+        qc.invalidateQueries({ queryKey: ["experiment-results", exp.id] });
+      }
     },
     onError: (err: Error) => setErrorMsg(err.message),
   });
@@ -144,7 +148,7 @@ export function ExperimentLabPage() {
             type="button"
             disabled={launchMut.isPending}
             onClick={() => launchMut.mutate()}
-            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-medium"
+            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-medium disabled:opacity-60"
           >
             <Play className="w-3.5 h-3.5" />
             {launchMut.isPending ? "Starting..." : "Run Experiment"}

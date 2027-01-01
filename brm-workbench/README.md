@@ -116,7 +116,12 @@ pnpm build
    ```powershell
    uvicorn app.main:app --app-dir services/api --host 0.0.0.0 --port 8000 --workers 2
    ```
-3. Set `DATABASE_URL=postgresql+psycopg2://user:pass@host:5432/brm_workbench` in `.env` and run `alembic upgrade head` for PostgreSQL production deployments.
+3. Set `DATABASE_URL=postgresql+psycopg://user:pass@host:5432/brm_workbench` in `.env` and run `alembic upgrade head` for PostgreSQL production deployments.
+
+### All-in-One Vercel Deployment (`Dockerfile.vercel` + Marketplace Postgres)
+1. Provision a PostgreSQL integration (e.g., **Neon** via Vercel Marketplace: `vercel integration add neon`) so `DATABASE_URL` / `POSTGRES_URL` is injected automatically (Vercel Functions are stateless, so SQLite does not persist across cold starts).
+2. Vercel detects root `Dockerfile.vercel` and `vercel.json` (`"framework": "container"`), builds the Vite frontend + Python/Clang C++17 FastAPI image, and serves everything from one deployment URL on port `80` (`$PORT`).
+3. Set `GEMINI_API_KEY` (or `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`) in Vercel Project Environment Variables for live research runs, then deploy with `vercel --prod` or Git integration.
 
 ---
 

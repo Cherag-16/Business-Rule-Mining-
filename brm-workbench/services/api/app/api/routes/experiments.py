@@ -118,7 +118,7 @@ async def run_experiment(
             detail=f"Experiment is in state '{exp.state}'; only 'CREATED' experiments can be launched.",
         )
 
-    if sync:
+    if sync or settings.is_serverless:
         svc = ExperimentRunnerService(db, settings)
         exp = await svc.execute_experiment(experiment_id)
         return _to_exp_out(db, exp)

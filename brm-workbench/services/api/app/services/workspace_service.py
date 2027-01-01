@@ -86,8 +86,16 @@ class WorkspaceService:
             name = (project_name or "Untitled C++17 Project").strip()
             project = self.create_project(name=name, description=description)
 
-        project_dir = Path(project.root_path or (self.settings.upload_path / project.id)).resolve()
-        project_dir.mkdir(parents=True, exist_ok=True)
+        project_dir = (
+            (self.settings.upload_path / project.id).resolve()
+            if (self.settings.is_serverless or not project.root_path)
+            else Path(project.root_path).resolve()
+        )
+        try:
+            project_dir.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            project_dir = (self.settings.upload_path / project.id).resolve()
+            project_dir.mkdir(parents=True, exist_ok=True)
         project.root_path = str(project_dir)
 
         stored: list[SourceFile] = []

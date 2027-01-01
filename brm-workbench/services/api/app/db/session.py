@@ -9,7 +9,7 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
-from ..core.config import get_settings
+from ..core.config import get_settings, normalize_database_url
 
 
 class Base(DeclarativeBase):
@@ -24,10 +24,18 @@ def _ensure_sqlite_dir(database_url: str) -> None:
 
 
 def create_workbench_engine(database_url: str | None = None) -> Engine:
-    url = database_url or get_settings().database_url
+    url = normalize_database_url(database_url or get_settings().database_url)
     _ensure_sqlite_dir(url)
-    connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
-    engine = create_engine(url, connect_args=connect_args, future=True)
+    is_sqlite = url.startswith("sqlite")
+    connect_args = {"check_same_thread": False} if is_sqlite else {}
+    engine_kwargs: dict[str, object] = {
+        "connect_args": connect_args,
+        "future": True,
+        "pool_pre_ping": True,
+    }
+    if not is_sqlite:
+        engine_kwargs["pool_recycle"] = 300
+    engine = create_engine(url, **engine_kwargs)
 
     if url.startswith("sqlite"):
 

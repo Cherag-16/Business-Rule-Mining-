@@ -3,14 +3,26 @@
 from __future__ import annotations
 
 from functools import lru_cache
+import os
 from pathlib import Path
 from typing import List, Optional
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 WORKBENCH_ROOT = Path(__file__).resolve().parents[4]
+_DEFAULT_SQLITE_URL = f"sqlite:///{(WORKBENCH_ROOT / 'data' / 'brm_workbench.db').as_posix()}"
+
+
+def normalize_database_url(url: str) -> str:
+    """Normalize PostgreSQL URLs to SQLAlchemy's psycopg v3 dialect cleanly."""
+    clean = (url or "").strip()
+    if clean.startswith("postgres://"):
+        return "postgresql+psycopg://" + clean[len("postgres://") :]
+    if clean.startswith("postgresql://"):
+        return "postgresql+psycopg://" + clean[len("postgresql://") :]
+    return clean
 
 
 class Settings(BaseSettings):
@@ -28,8 +40,11 @@ class Settings(BaseSettings):
     api_host: str = "127.0.0.1"
     api_port: int = 8000
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    is_serverless: bool = Field(
+        default_factory=lambda: bool(os.environ.get("VERCEL") or os.environ.get("BRM_SERVERLESS"))
+    )
 
-    database_url: str = f"sqlite:///{(WORKBENCH_ROOT / 'data' / 'brm_workbench.db').as_posix()}"
+    database_url: str = _DEFAULT_SQLITE_URL
     upload_dir: str = str(WORKBENCH_ROOT / "data" / "uploads")
     max_file_size_bytes: int = Field(default=1_048_576, ge=1024)
     max_archive_size_bytes: int = Field(default=10_485_760, ge=4096)
@@ -55,6 +70,22 @@ class Settings(BaseSettings):
 
     llm_input_price_per_1k: Optional[float] = None
     llm_output_price_per_1k: Optional[float] = None
+
+    @model_validator(mode="after")
+    def _finalize_runtime_paths_and_db_url(self) -> "Settings":
+        if self.database_url == _DEFAULT_SQLITE_URL and not os.environ.get("DATABASE_URL"):
+            for env_key in ("DATABASE_URL_POOLED", "POSTGRES_URL", "PRISMA_DATABASE_URL"):
+                candidate = os.environ.get(env_key, "").strip()
+                if candidate:
+                    self.database_url = candidate
+                    break
+        if self.is_serverless and self.database_url == _DEFAULT_SQLITE_URL and not os.environ.get("DATABASE_URL"):
+            self.database_url = "sqlite:////tmp/brm_workbench.db"
+        self.database_url = normalize_database_url(self.database_url)
+
+        if self.is_serverless and not os.environ.get("UPLOAD_DIR"):
+            self.upload_dir = "/tmp/brm-workbench-uploads"
+        return self
 
     @property
     def cors_origin_list(self) -> List[str]:
